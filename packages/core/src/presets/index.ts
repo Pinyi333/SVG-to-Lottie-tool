@@ -1,5 +1,6 @@
 import { EASINGS } from '../easing.js';
 import { alignForMorph, parseMorphTarget } from '../parse/morph.js';
+import { directionVector, slideOffset } from '../render/wipe.js';
 import type { PresetName, SvgNode, Track, Warning } from '../types.js';
 import type { Channel, Keyframe } from './channels.js';
 
@@ -121,10 +122,10 @@ const strokeDraw: PresetDefinition = {
   name: 'strokeDraw',
   summary: 'Draws the outline on as if by a pen.',
   lottieSupported: true,
-  build: (track) => {
+  build: (track, node) => {
     // Drawing forward grows the visible span from the start of the path;
     // drawing in reverse pulls the start back towards a fixed end instead.
-    if (track.params.reverse) {
+    if (track.params.reverse ?? startsFromFarEnd(track, node)) {
       return [
         {
           name: 'trimStart',
@@ -145,7 +146,7 @@ const strokeDraw: PresetDefinition = {
       },
     ];
   },
-  validate: (_track, node) => {
+  validate: (track, node) => {
     if (node.paint.stroke === null && !node.paint.strokeGradient) {
       return [
         {
@@ -154,6 +155,27 @@ const strokeDraw: PresetDefinition = {
           message:
             `"${node.id}" has no stroke, so the stroke-draw animation will not be visible. ` +
             'Give the shape a stroke colour, or pick a different animation.',
+        },
+      ];
+    }
+    // The direction chooses which of the path's two ends the pen starts from.
+    // A closed shape has one point serving as both, so there is nothing to
+    // choose and the drawing starts where the source file's own `d` begins.
+    // Saying so beats leaving the control looking broken.
+    if (
+      track.params.direction !== undefined &&
+      track.params.reverse === undefined &&
+      node.subpaths.length > 0 &&
+      node.subpaths.every((subpath) => subpath.closed)
+    ) {
+      return [
+        {
+          code: 'direction-ignored',
+          subject: node.id,
+          message:
+            `"${node.id}" is a closed shape, so the stroke draw has no free end to start from ` +
+            'and the direction does not change it. It draws from wherever the path is defined ' +
+            'to begin. Use a wipe if the reveal needs to follow a direction.',
         },
       ];
     }
@@ -216,6 +238,95 @@ const morph: PresetDefinition = {
   },
 };
 
+/**
+ * Whether a direction asks the pen to start at the far end of the path.
+ *
+ * A path has a start and an end, and the artwork decides which of them is on
+ * the left. "Draw from the left" therefore is not a fixed choice of end: it is
+ * whichever end the direction reaches first. Projecting both onto the
+ * direction answers that for all eight of them at once, including diagonals,
+ * where neither axis alone would.
+ */
+function startsFromFarEnd(track: Track, node: SvgNode): boolean {
+  const direction = track.params.direction;
+  if (!direction) return false;
+
+  const first = node.subpaths[0];
+  const last = node.subpaths[node.subpaths.length - 1];
+  if (!first || !last) return false;
+
+  const tail = last.segments[last.segments.length - 1]?.end ?? last.start;
+  const along = directionVector(direction);
+  const project = (point: { x: number; y: number }) => point.x * along.x + point.y * along.y;
+
+  // The pen should start at whichever end the direction sweeps over first,
+  // which is the one with the smaller projection.
+  return project(tail) < project(first.start);
+}
+
+const wipe: PresetDefinition = {
+  name: 'wipe',
+  summary: 'Reveals the shape behind an edge sweeping across it.',
+  lottieSupported: true,
+  build: () => [
+    {
+      name: 'wipeProgress',
+      keyframes: [
+        { t: 0, value: 0 },
+        { t: 1, value: 1 },
+      ],
+    },
+  ],
+};
+
+const slide: PresetDefinition = {
+  name: 'slide',
+  summary: 'Moves the shape into place from one side.',
+  lottieSupported: true,
+  build: (track, node) => {
+    const from = slideOffset(track.params.direction, node.bbox, track.params.distance);
+    const channels: Channel[] = [];
+
+    // Only the axes that actually move get a channel: a purely horizontal
+    // slide has no business writing a translateY of zero into every exporter.
+    if (from.x !== 0) {
+      channels.push({
+        name: 'translateX',
+        keyframes: [
+          { t: 0, value: from.x },
+          { t: 1, value: 0 },
+        ],
+      });
+    }
+    if (from.y !== 0) {
+      channels.push({
+        name: 'translateY',
+        keyframes: [
+          { t: 0, value: from.y },
+          { t: 1, value: 0 },
+        ],
+      });
+    }
+
+    return channels;
+  },
+  validate: (track, node) => {
+    const from = slideOffset(track.params.direction, node.bbox, track.params.distance);
+    if (from.x === 0 && from.y === 0) {
+      return [
+        {
+          code: 'unsupported-attribute',
+          subject: node.id,
+          message:
+            `The slide on "${node.id}" travels no distance, so the shape will not move. ` +
+            'Give it a distance, or animate a shape with a bounding box.',
+        },
+      ];
+    }
+    return [];
+  },
+};
+
 export const PRESETS: Record<PresetName, PresetDefinition> = {
   fade,
   scale,
@@ -223,6 +334,8 @@ export const PRESETS: Record<PresetName, PresetDefinition> = {
   bounce,
   strokeDraw,
   morph,
+  wipe,
+  slide,
 };
 
 export const PRESET_NAMES = Object.keys(PRESETS) as PresetName[];

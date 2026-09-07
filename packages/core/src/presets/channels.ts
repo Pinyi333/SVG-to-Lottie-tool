@@ -26,7 +26,14 @@ export type ChannelName =
    * channel value: exporters read the target from `Track.params.toPath` and
    * interpolate in whatever way their format supports.
    */
-  | 'morphProgress';
+  | 'morphProgress'
+  /**
+   * 0..1 fraction of the shape a directional wipe has revealed. Like
+   * `morphProgress`, the geometry is not in the value: exporters read the
+   * direction from `Track.params.direction` and build the reveal in whatever
+   * their format offers — a `clip-path` polygon in CSS, a mask in Lottie.
+   */
+  | 'wipeProgress';
 
 export interface Keyframe {
   /** Position within the track, 0 at its start and 1 at its end. */
@@ -55,6 +62,8 @@ export const CHANNEL_RESTING_VALUE: Record<ChannelName, number> = {
   trimStart: 0,
   trimEnd: 1,
   morphProgress: 0,
+  // Nothing hidden is the resting state: a shape no wipe touches is fully drawn.
+  wipeProgress: 1,
 };
 
 /** True when the channel is expressed through a CSS `transform` function. */

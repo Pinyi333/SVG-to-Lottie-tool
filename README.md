@@ -95,6 +95,8 @@ only. Saying so plainly beats exporting a file that silently does nothing.
 | Scale            | ✅                   | ✅  | ✅                                          | ✅    | ✅  |
 | Rotate           | ✅                   | ✅  | ✅                                          | ✅    | ✅  |
 | Bounce           | ✅                   | ✅  | ✅                                          | ✅    | ✅  |
+| Wipe             | ✅ `clip-path`       | ✅  | ✅ layer mask                               | ✅    | ✅  |
+| Slide in         | ✅ `translate`       | ✅  | ✅ position keyframes                       | ✅    | ✅  |
 | Loop / ping-pong | ✅                   | ✅  | ✅                                          | ✅    | ✅  |
 | Path morph       | ✅ `d: path()`       | ✅  | ✅ shape keyframes                          | ✅    | ✅  |
 | Hover            | ✅ `:hover` rule     | ✅  | ❌ not expressible                          | ✅    | ✅  |

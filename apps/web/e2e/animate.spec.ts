@@ -179,3 +179,61 @@ test('switches interface language', async ({ page }) => {
   await page.getByLabel('Language').selectOption('en');
   await expect(page.getByText('Drop an SVG here')).toBeVisible();
 });
+
+test('the direction control appears only for effects that travel, and steers them', async ({
+  page,
+}) => {
+  await uploadSvg(page);
+  await page.getByRole('tab', { name: 'CSS' }).click();
+
+  // Fade has no direction, so offering one would be a lie.
+  await page.getByLabel('Effect').selectOption('fade');
+  await expect(page.getByLabel('Direction')).toBeHidden();
+
+  await page.getByLabel('Effect').selectOption('wipe');
+  const direction = page.getByLabel('Direction');
+  await expect(direction).toBeVisible();
+
+  // A wipe is a clip path, and the two directions have to clip differently:
+  // equal output would mean the control changed nothing.
+  await direction.selectOption('right');
+  const rightwards = await page.locator('pre code').innerText();
+  await direction.selectOption('up');
+  const upwards = await page.locator('pre code').innerText();
+
+  expect(rightwards).toContain('clip-path: polygon(');
+  expect(upwards).toContain('clip-path: polygon(');
+  expect(rightwards).not.toBe(upwards);
+});
+
+test('a direction that cannot apply says so instead of doing nothing', async ({ page }) => {
+  await uploadSvg(
+    page,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+      <circle id="ring" cx="12" cy="12" r="9" />
+    </svg>`,
+  );
+
+  await page.getByLabel('Effect').selectOption('strokeDraw');
+  await page.getByLabel('Direction').selectOption('left');
+
+  await expect(page.getByText('Notes about this file')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: /closed shape/ })).toBeVisible();
+});
+
+test('the background picker takes a hex code and colours the preview', async ({ page }) => {
+  await uploadSvg(page);
+
+  const preview = page.frameLocator('iframe[title="Animation preview"]');
+  await expect(preview.locator('body')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  await page.getByLabel('Hex colour').fill('#3b82f6');
+  await expect(preview.locator('body')).toHaveCSS('background-color', 'rgb(59, 130, 246)');
+
+  // The shorthand form is what gets pasted out of a design tool half the time.
+  await page.getByLabel('Hex colour').fill('#abc');
+  await expect(preview.locator('body')).toHaveCSS('background-color', 'rgb(170, 187, 204)');
+
+  await page.getByRole('button', { name: 'Transparent' }).click();
+  await expect(preview.locator('body')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});

@@ -44,6 +44,9 @@ export const en = {
     triggerAuto: 'Load',
     triggerHover: 'Hover',
     triggerScroll: 'Scroll',
+    direction: 'Direction',
+    directionDrawHint:
+      'Picks which end of the path the pen starts from. A closed shape has no free end, so the direction leaves it unchanged.',
     morphTarget: 'Morph into (path data)',
     morphTargetHint:
       'Paste the `d` of the path to morph into, drawn in the same viewBox. ' +
@@ -57,6 +60,19 @@ export const en = {
     rotate: 'Rotate',
     bounce: 'Bounce',
     morph: 'Path morph',
+    wipe: 'Wipe',
+    slide: 'Slide in',
+  },
+
+  directions: {
+    right: 'Left to right',
+    left: 'Right to left',
+    down: 'Top to bottom',
+    up: 'Bottom to top',
+    downRight: 'Diagonal, down-right',
+    downLeft: 'Diagonal, down-left',
+    upRight: 'Diagonal, up-right',
+    upLeft: 'Diagonal, up-left',
   },
 
   preview: {
@@ -66,6 +82,8 @@ export const en = {
     transparent: 'Transparent',
     light: 'Light',
     dark: 'Dark',
+    pickColor: 'Pick a colour',
+    hex: 'Hex colour',
     zoom: 'Zoom',
   },
 

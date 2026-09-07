@@ -46,6 +46,8 @@ export const zhTW: Dictionary = {
     triggerAuto: '載入時',
     triggerHover: '滑鼠懸停時',
     triggerScroll: '捲動時',
+    direction: '動畫方向',
+    directionDrawHint: '決定筆從路徑的哪一端開始描。封閉形狀沒有端點，方向不會改變它。',
     morphTarget: '變形目標（路徑資料）',
     morphTargetHint:
       '貼上要變形成的路徑 `d` 值，座標需在同一個 viewBox 內，子路徑數量必須和原形狀相同。',
@@ -58,6 +60,19 @@ export const zhTW: Dictionary = {
     rotate: '旋轉',
     bounce: '彈跳',
     morph: '路徑變形',
+    wipe: '掃描揭露',
+    slide: '滑入',
+  },
+
+  directions: {
+    right: '從左至右',
+    left: '從右至左',
+    down: '從上至下',
+    up: '從下至上',
+    downRight: '斜角，往右下',
+    downLeft: '斜角，往左下',
+    upRight: '斜角，往右上',
+    upLeft: '斜角，往左上',
   },
 
   preview: {
@@ -67,6 +82,8 @@ export const zhTW: Dictionary = {
     transparent: '透明',
     light: '淺色',
     dark: '深色',
+    pickColor: '選擇顏色',
+    hex: '十六進位色碼',
     zoom: '縮放',
   },
 

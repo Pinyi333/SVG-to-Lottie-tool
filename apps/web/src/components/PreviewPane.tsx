@@ -1,12 +1,10 @@
 import { useMemo } from 'react';
 
-export type PreviewBackground = 'transparent' | 'light' | 'dark';
-
-const BACKGROUNDS: Record<PreviewBackground, string> = {
-  transparent: 'transparent',
-  light: '#ffffff',
-  dark: '#0f172a',
-};
+/**
+ * Any CSS colour, or the literal `transparent`, which also turns on the
+ * checkerboard so an empty background reads as empty rather than as white.
+ */
+export type PreviewBackground = string;
 
 /**
  * Renders generated SVG inside an iframe.
@@ -39,7 +37,7 @@ export function PreviewPane({
   body {
     display: grid;
     place-items: center;
-    background: ${BACKGROUNDS[background]};
+    background: ${background};
   }
   svg { width: ${scale}%; height: auto; max-width: 100%; max-height: 100%; overflow: visible; }
 </style>

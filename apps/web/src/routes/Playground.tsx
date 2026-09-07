@@ -3,6 +3,7 @@ import { Dropzone } from '../components/Dropzone.js';
 import { LottiePlayer } from '../components/LottiePlayer.js';
 import { CodeBlock } from '../components/CodeBlock.js';
 import { Button, Field, Panel, Select, Slider, Tabs, Toggle } from '../components/ui.js';
+import { ColorPicker, TRANSPARENT } from '../components/ColorPicker.js';
 import { useI18n } from '../i18n/index.js';
 import { parseLottieFile, readDotLottie, type LottieFileSummary } from '../lib/lottie-file.js';
 import {
@@ -14,14 +15,6 @@ import {
 } from '../lib/embed.js';
 
 type EmbedFormat = 'html' | 'iframe' | 'react' | 'vue';
-
-const BACKGROUNDS = {
-  transparent: 'transparent',
-  light: '#ffffff',
-  dark: '#0f172a',
-} as const;
-
-type BackgroundName = keyof typeof BACKGROUNDS;
 
 export function Playground({
   incoming,
@@ -37,7 +30,7 @@ export function Playground({
   const [loop, setLoop] = useState(true);
   const [playing, setPlaying] = useState(true);
   const [size, setSize] = useState(320);
-  const [background, setBackground] = useState<BackgroundName>('transparent');
+  const [background, setBackground] = useState<string>(TRANSPARENT);
   const [embedFormat, setEmbedFormat] = useState<EmbedFormat>('html');
   const [frame, setFrame] = useState({ current: 0, total: 0 });
 
@@ -92,7 +85,7 @@ export function Playground({
     loop,
     speed,
     width: size,
-    background: BACKGROUNDS[background],
+    background,
   };
 
   const embedCode = {
@@ -122,7 +115,7 @@ export function Playground({
           >
             <LottiePlayer
               animationData={loaded.data}
-              background={BACKGROUNDS[background]}
+              background={background}
               controls={{ speed, loop, direction, playing }}
               onFrame={(current, total) => setFrame({ current, total })}
             />
@@ -187,15 +180,7 @@ export function Playground({
             </Field>
 
             <Field label={t.preview.background}>
-              <Select
-                value={background}
-                onChange={setBackground}
-                options={[
-                  { value: 'transparent' as const, label: t.preview.transparent },
-                  { value: 'light' as const, label: t.preview.light },
-                  { value: 'dark' as const, label: t.preview.dark },
-                ]}
-              />
+              <ColorPicker value={background} onChange={setBackground} />
             </Field>
 
             <Toggle checked={loop} label={t.player.loop} onChange={setLoop} />

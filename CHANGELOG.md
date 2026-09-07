@@ -42,13 +42,43 @@ All notable changes to this project are documented here. The format follows
   the Lottie Playground now opens a dropped `.lottie` archive — honouring the
   loop setting its manifest records — as well as a bare `.json`.
 
+- Directional motion: a `direction` parameter — `right`, `left`, `down`, `up`
+  and the four diagonals, each named after where the motion is heading — steers
+  the new wipe and slide presets and picks which end of a path a stroke draw
+  starts from. Both exporters read the same geometry helper, so the CSS and the
+  Lottie sweep the same way. On a closed shape a stroke draw has no free end to
+  choose between, and a `direction-ignored` warning says so rather than leaving
+  the control looking broken.
+
+- Wipe effect (`wipe` preset): reveals a shape behind a straight edge sweeping
+  across it. CSS uses an animated `clip-path: polygon()`; Lottie uses an
+  animated layer mask. A half-plane cannot be written with a fixed number of
+  points, so both exports keep the four corners of the rectangle it covers —
+  a shape whose vertex count changed mid-animation is not something either
+  format can interpolate.
+
+- Slide-in effect (`slide` preset): the shape travels in from off its own
+  footprint. Default travel is one bounding box per axis, overridable with
+  `params.distance`.
+
 ### Changed
 
 - A `url(#id)` fill or stroke that cannot be resolved now falls back to the
   colour named after it, as SVG specifies, rather than leaving the shape
   unpainted. The warning names the reference and why it failed.
 
+- The Animate workspace's background control was three fixed choices
+  (transparent, light, dark). It is now a colour picker: the platform's own
+  picker for choosing by eye, a hex field that takes both `#abc` and
+  `#aabbcc`, and ten swatches. Any CSS colour the preview can render is
+  reachable.
+
 ### Fixed
+
+- Path morph did nothing until a target path was typed by hand, which is not
+  discoverable from a dropdown that lists it beside effects that work
+  immediately. Loading a file now seeds the target with a shape that fits its
+  own canvas, and the field is still there to replace it.
 
 - Rounded rectangles were drawn with two of their four corners wrong. The
   shape-to-path helper writes them as smooth cubics (`s`) following `h` and

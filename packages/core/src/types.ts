@@ -142,7 +142,8 @@ export type WarningCode =
   | 'lottie-unsupported'
   | 'empty-document'
   | 'morph-mismatch'
-  | 'trigger-unsupported';
+  | 'trigger-unsupported'
+  | 'direction-ignored';
 
 export interface Warning {
   code: WarningCode;
@@ -151,7 +152,19 @@ export interface Warning {
   subject?: string;
 }
 
-export type PresetName = 'strokeDraw' | 'fade' | 'scale' | 'rotate' | 'bounce' | 'morph';
+export type PresetName =
+  'strokeDraw' | 'fade' | 'scale' | 'rotate' | 'bounce' | 'morph' | 'wipe' | 'slide';
+
+/**
+ * The direction a motion travels, named after where it is heading.
+ *
+ * `right` is a left-to-right motion: a wipe whose edge sweeps rightwards, a
+ * slide that enters from off the left side. Reading the name as the
+ * destination rather than the origin is what keeps `left` and `right` from
+ * meaning the opposite thing in the two presets that use them.
+ */
+export type Direction =
+  'right' | 'left' | 'down' | 'up' | 'downRight' | 'downLeft' | 'upRight' | 'upLeft';
 
 export type LoopMode = 'none' | 'loop' | 'pingpong';
 
@@ -214,6 +227,17 @@ export interface PresetParams {
   height?: number;
   /** strokeDraw: draw from the end of the path instead of the start. */
   reverse?: boolean;
+  /**
+   * wipe and slide: which way the motion travels. strokeDraw uses it to pick
+   * the end of the path to start drawing from. Defaults to `right`.
+   */
+  direction?: Direction;
+  /**
+   * slide: how far the shape travels, in viewBox units. Defaults to whatever
+   * carries the shape clear of its own bounding box, so it enters from just
+   * out of sight rather than from an arbitrary distance.
+   */
+  distance?: number;
   /**
    * morph: target path data (`d` string) in the same viewBox coordinates as
    * the shape being morphed. Must contain the same number of subpaths.

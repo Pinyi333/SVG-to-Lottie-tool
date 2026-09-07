@@ -5,8 +5,9 @@ import type { Channel, Keyframe } from '../presets/channels.js';
 import { CHANNEL_RESTING_VALUE, isTransformChannel } from '../presets/channels.js';
 import { resolveSpec, type ResolvedTrack } from '../spec.js';
 import { cycleCount } from '../timeline.js';
-import type { AnimationSpec, Paint, SvgNode, Warning } from '../types.js';
+import type { AnimationSpec, Direction, Paint, SvgNode, Warning } from '../types.js';
 import { GradientDefs } from './gradient.js';
+import { wipeCorners } from './wipe.js';
 
 export interface CssOutput {
   /** The stylesheet, with no surrounding `<style>` tag. */
@@ -155,11 +156,23 @@ function declarationsAt(
   t: number,
   morph: AlignedMorph | null,
   precision: number,
+  direction: Direction | undefined,
 ): string[] {
   const declarations: string[] = [];
 
   const opacity = channels.find((c) => c.name === 'opacity');
   if (opacity) declarations.push(`opacity: ${round(valueAt(opacity, t))};`);
+
+  const wipe = channels.find((c) => c.name === 'wipeProgress');
+  if (wipe) {
+    // Percentages in `clip-path` resolve against the element's own fill box,
+    // so each shape is revealed across its own extent rather than across the
+    // canvas — which is what makes a staggered wipe read as one gesture.
+    const corners = wipeCorners(direction, valueAt(wipe, t))
+      .map((point) => `${round(point.x * 100, 2)}% ${round(point.y * 100, 2)}%`)
+      .join(', ');
+    declarations.push(`clip-path: polygon(${corners});`);
+  }
 
   const progress = channels.find((c) => c.name === 'morphProgress');
   if (progress && morph) {
@@ -250,6 +263,7 @@ export function toCss(spec: AnimationSpec, options: CssOptions = {}): CssOutput 
             t,
             morphs.get(resolvedTrack) ?? null,
             precision,
+            track.params.direction,
           );
           if (body.length === 0) return null;
           const timing = easingAt(channels, t, fallbackEasing);

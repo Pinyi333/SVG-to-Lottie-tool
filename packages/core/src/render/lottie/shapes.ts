@@ -159,6 +159,20 @@ export function gradientStrokeItem(paint: Paint, origin: Point): LottieShapeItem
 }
 
 /**
+ * A straight-edged quadrilateral as a Lottie bezier: no tangent handles, so
+ * the four corners are joined by lines.
+ */
+export function polygonBezier(points: Point[]): LottieBezier {
+  const zero: [number, number] = [0, 0];
+  return {
+    i: points.map(() => zero),
+    o: points.map(() => zero),
+    v: points.map((point) => [round(point.x), round(point.y)] as [number, number]),
+    c: true,
+  };
+}
+
+/**
  * A `tm` item: trim paths, Lottie's native stroke-draw mechanism.
  *
  * `s` and `e` are the start and end of the visible span as percentages of the

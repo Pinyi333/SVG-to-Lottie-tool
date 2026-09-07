@@ -123,6 +123,32 @@ journey out and back — then ordinary looping produces the effect. Keyframes
 landing on the seam are deduplicated, since two keyframes at the same frame
 leave players to choose between them arbitrarily.
 
+## A wipe is a layer mask with a fixed vertex count
+
+CSS reveals a shape behind a sweeping edge with `clip-path: polygon()`. Lottie
+has no clip path, but it has layer masks: `masksProperties` holds a bezier
+shape, and `pt` can be keyframed, so an animated mask expresses the same
+reveal.
+
+What neither format can express is the thing a wipe actually is. A wipe is a
+half-plane sweeping across the shape, and a half-plane clipped to a bounding
+box is a polygon whose vertex count changes as the edge crosses each corner —
+three points, then four, then five. Both CSS and Lottie interpolate keyframed
+shapes point by point, pairing the first point with the first, the second with
+the second. A shape that gains a point mid-animation has nothing to pair it
+with, and players resolve that however they like.
+
+So the exported shape is not the revealed region but the rectangle that covers
+it: four points, always four, moving linearly. It extends a full box-length
+past every edge, because on a diagonal sweep the box's own diagonal is longer
+than either side and a corner of the covering rectangle would otherwise cut
+into the shape. `wipeCorners` computes those four points once, and the CSS and
+Lottie exports both read it, which is what keeps the two sweeping the same way.
+
+Mask coordinates are in the layer's own space. Geometry is exported around its
+centre, so the mask is built around the origin rather than around the shape's
+position in the viewBox.
+
 ## Layer order is reversed
 
 SVG paints in document order: the last element is on top. Lottie paints its

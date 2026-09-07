@@ -3,13 +3,13 @@
 > 這份文件記錄專案的**當下真實狀態**，給下一個接手的人（或下一個 session）在三分鐘內進入狀況。
 > 每完成一件事就更新，不要等到最後才補。更新規則見文件末尾。
 
-**最後更新：** 2026-09-01 · 狀態對應 commit `a4e5aee`（最後一次改變專案狀態的 commit）
+**最後更新：** 2026-09-07 · 狀態對應 commit `1149c5d`（最後一次改變專案狀態的 commit）
 
 ---
 
 ## 一句話狀態
 
-核心引擎與網頁工具都已完成並通過測試，**CI 全綠**，v0.2 roadmap 原訂的五項功能**全部做完**（path morph、hover、scroll、漸層、dotLottie），**demo 已經成功部署到 GitHub Pages**。工程面沒有阻塞項了；送 Codex for OSS 申請之前建議先累積使用量與 star。
+核心引擎與網頁工具都已完成並通過測試，**CI 全綠**，v0.2 roadmap 原訂的五項功能**全部做完**（path morph、hover、scroll、漸層、dotLottie），**demo 已經成功部署到 GitHub Pages**。本次再補上**動畫方向**（wipe／slide 兩個新效果＋線條描繪起筆端）與**背景檢色器**，並修掉「路徑變形選了卻沒動靜」。工程面沒有阻塞項了；送 Codex for OSS 申請之前建議先累積使用量與 star。
 
 ---
 
@@ -27,8 +27,8 @@
 
 | 項目                                                        | 狀態                                                                                                 |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 核心套件 `svgmotion`                                        | ✅ 完成，179 個測試通過                                                                              |
-| 網頁 App（Animate + Playground）                            | ✅ 完成，17 個單元測試 + 11 個 e2e 測試通過                                                          |
+| 核心套件 `svgmotion`                                        | ✅ 完成，226 個測試通過                                                                              |
+| 網頁 App（Animate + Playground）                            | ✅ 完成，26 個單元測試 + 15 個 e2e 測試通過                                                          |
 | v0.2 功能（morph／hover／scroll／漸層／dotLottie）          | ✅ 五項全部完成                                                                                      |
 | 文件（README 中英、CONTRIBUTING、SECURITY、CoC、CHANGELOG） | ✅ 完成                                                                                              |
 | CI（lint / format / typecheck / test / build / e2e）        | ✅ **全綠**（PR #1 上 Node 20／22 都過）                                                             |
@@ -138,14 +138,16 @@ pnpm test:e2e     # Playwright 12 個，跑在正式建置版本上
 
 ## 已完成的功能（依 git 歷史）
 
-| 功能                | commit    | 重點                                                                                                                                                                           |
-| ------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| GitHub 操作腳本     | `95fc935` | `github-init.bat`、`github-pull.bat`、`update-github.bat`。已評估：這是維護者自己的 Windows 捷徑，不是專案工具，所以只在 `CONTRIBUTING.md` 說明「可以完全忽略」，不寫進 README |
-| 路徑變形 path morph | `5e9f3e2` | `morph` preset ＋ `params.toPath`；`parse/morph.ts` 用 de Casteljau 對齊段數；CSS 出 `d: path()`，Lottie 出原生 shape keyframes；子路徑數不符發 `morph-mismatch` 警告          |
-| Hover 觸發          | `c86484d` | `Track.trigger`；CSS 掛在 `.svgm-icon:hover` 下並重列 always-on 動畫；Lottie 剔除並警告                                                                                        |
-| Scroll 觸發         | `f314555` | `animation-timeline: view()`；混用時逐項配對 timeline；獨立 SVG 匯出對 scroll 另外警告                                                                                         |
-| 漸層 gradient       | `93298ad` | 線性／放射漸層在 fill 與 stroke 都能解析與匯出；CSS/SVG/React/Vue 出 `<defs>`，Lottie 出原生 `gf`／`gs`                                                                        |
-| dotLottie 輸出      | `6b79752` | `toDotLottie`：ZIP＋manifest；loop 設定終於有地方放；deflate 壓縮（bars 23KB → 1.1KB）；固定時間戳所以位元組可重現                                                             |
+| 功能                | commit    | 重點                                                                                                                                                                                         |
+| ------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub 操作腳本     | `95fc935` | `github-init.bat`、`github-pull.bat`、`update-github.bat`。已評估：這是維護者自己的 Windows 捷徑，不是專案工具，所以只在 `CONTRIBUTING.md` 說明「可以完全忽略」，不寫進 README               |
+| 路徑變形 path morph | `5e9f3e2` | `morph` preset ＋ `params.toPath`；`parse/morph.ts` 用 de Casteljau 對齊段數；CSS 出 `d: path()`，Lottie 出原生 shape keyframes；子路徑數不符發 `morph-mismatch` 警告                        |
+| Hover 觸發          | `c86484d` | `Track.trigger`；CSS 掛在 `.svgm-icon:hover` 下並重列 always-on 動畫；Lottie 剔除並警告                                                                                                      |
+| Scroll 觸發         | `f314555` | `animation-timeline: view()`；混用時逐項配對 timeline；獨立 SVG 匯出對 scroll 另外警告                                                                                                       |
+| 漸層 gradient       | `93298ad` | 線性／放射漸層在 fill 與 stroke 都能解析與匯出；CSS/SVG/React/Vue 出 `<defs>`，Lottie 出原生 `gf`／`gs`                                                                                      |
+| dotLottie 輸出      | `6b79752` | `toDotLottie`：ZIP＋manifest；loop 設定終於有地方放；deflate 壓縮（bars 23KB → 1.1KB）；固定時間戳所以位元組可重現                                                                           |
+| 動畫方向 direction  | 本次      | `render/wipe.ts` 一份方向幾何，CSS 與 Lottie 共用；wipe（`clip-path`／圖層遮罩）與 slide（位移）兩個新 preset；線條描繪用方向決定從哪一端起筆，封閉形狀沒有端點時發 `direction-ignored` 警告 |
+| 背景檢色器          | 本次      | `ColorPicker.tsx`：系統原生 `<input type="color">`＋hex 欄位（吃 `#abc` 與 `#aabbcc`）＋十個色票＋透明切換，取代原本三選一                                                                   |
 
 漸層的設計重點（詳見 `docs/lottie-mapping.md`）：**座標保持原樣，把 CTM、bounding box、`gradientTransform` 全部合成到一個 `transform` 矩陣裡**。這樣 SVG／CSS 匯出可以直接把矩陣寫到 `gradientTransform` 上，傾斜與非等比縮放都完全精確；Lottie 只認兩個點，所以只有那裡是近似值，而且會明確警告。
 
@@ -154,6 +156,10 @@ pnpm test:e2e     # Playwright 12 個，跑在正式建置版本上
 - **Lottie 匯出的實際畫面**：把 JSON 丟進 lottie-web 截圖比對過，圖形位置正確（這就是抓到 anchor bug 的方法）。
 - **漸層匯出**：原始 SVG 與匯出 SVG 在 Chromium 逐像素比對，除了刻意退回純色的 pattern 方塊之外完全一致。
 - **`.lottie` 封存檔**：用 Python 的 `zipfile`（跟寫檔的 fflate 是完全獨立的實作）驗證過 CRC 與內容都正確。
+- **動畫方向與檢色器**：在 `vite preview` 的正式建置上用 Chromium 逐格截圖驗過——strokeDraw／morph／wipe／slide 四種效果在 t=0.05／0.35／0.75 的畫面都不同（真的在動），wipe 往右是從左邊揭開、往上是從下面揭開，slide 往左下是從右上飛進來。檢色器則是讀 preview iframe 的 `srcdoc`，確認打 hex、打縮寫 `#abc`、點色票、按透明都會改到背景。截圖留在 session 的暫存目錄，沒有進版控。
+
+- **線條描繪的方向對封閉形狀無效**（已知限制，不是 bug）：方向決定的是「筆從路徑的哪一端起筆」，圓形這種封閉路徑起點與終點是同一個點，沒有第二端可選，所以八個方向產生的輸出完全一樣。要讓封閉路徑也能照方向揭開，得改成沿弧長偏移起點（Lottie 的 trim `o`、CSS 要改成會動的 `stroke-dasharray`），那會動到現有五個匯出器的 stroke-draw 表示法，屬於另一件事。目前的做法是**發警告講清楚**，UI 的說明文字也寫了。
+
 - **Morph 的 `d: path()`**：在 **Chromium 141 實測會動**（逐格取 `getComputedStyle(path).d`，數值確實在插值）。**Firefox 與 Safari 尚未實測**——這個環境只有 Chromium，不要在文件上宣稱沒驗證過的支援度。
 
 ## 踩過的坑（別再踩一次）
@@ -203,7 +209,17 @@ pnpm test:e2e     # Playwright 12 個，跑在正式建置版本上
 原因：Chart 是三根**只有 fill、沒有 stroke** 的長條，而工作區預設效果是「線條描繪」。動畫確實有產生（在動 `stroke-dashoffset`），只是沒有線條可以描。引擎有發警告，但第一印象已經毀了。
 修法：每個樣本自己宣告效果（Chart → bounce），和 `examples/generate.mjs` 早就在做的一樣。
 
-**10. 同一個問題不要警告兩次。** 曾經 preset 驗證器和 Lottie 匯出器各報一次「這個形狀沒有 stroke」，措辭不同，看起來像兩個問題。已移除重複。
+**10. `pnpm test:e2e` 跑的是建置產物，改完 core 一定要先 `pnpm build`。**（本次踩到）
+症狀：core 加了新警告、單元測試綠的，e2e 卻說畫面上找不到那句警告。
+原因：Playwright 的 webServer 是 `vite preview`，吃的是 `apps/web/dist`，而 `apps/web` 又是透過**建置後**的 `svgmotion` 解析。core 的 `src` 改了但沒重新 build，跑的還是舊引擎。
+修法：改完 core 之後、跑 e2e 之前先 `pnpm build`。這跟第 1 條的 typecheck 假綠是同一個根因的兩個面向。
+
+**11. 又一次把沒格式化的程式碼推上去（同第 5 條）。**（本次踩到）
+症狀：`pnpm lint` 過、`pnpm typecheck` 過、`pnpm test` 過，`pnpm format:check` 紅在三個檔案。
+原因：跟第 5 條一模一樣——**這條已經被記下來過，還是又踩了**。
+修法：把 `pnpm format` 當成寫完程式碼的收尾動作，不要等到跑完測試才想到。完整關卡的順序是：`pnpm build` → `typecheck` → `lint` → `format:check` → `test` → `test:e2e`。
+
+**12. 同一個問題不要警告兩次。** 曾經 preset 驗證器和 Lottie 匯出器各報一次「這個形狀沒有 stroke」，措辭不同，看起來像兩個問題。已移除重複。
 
 ---
 

@@ -1,4 +1,5 @@
-import type { AnimationSpec, Gradient, SvgNode, Warning } from '../types.js';
+import type { AnimationSpec, Direction, Gradient, SvgNode, Warning } from '../types.js';
+import { toLottieHandles } from '../easing.js';
 import { resolveSpec, type ResolvedTrack } from '../spec.js';
 import { expandChannel, loopsForever, type AbsoluteKeyframe } from '../timeline.js';
 import { CHANNEL_RESTING_VALUE, type ChannelName } from '../presets/channels.js';
@@ -16,6 +17,7 @@ import {
   gradientStrokeItem,
   nodeCenter,
   pathItemsFor,
+  polygonBezier,
   strokeItem,
   transformItem,
   trimItem,
@@ -23,6 +25,7 @@ import {
   type PathKeyframe,
 } from './lottie/shapes.js';
 import { isSimilarity } from './gradient.js';
+import { wipeCorners } from './wipe.js';
 import { subpathToBezier, translateBezier } from './lottie/path.js';
 import { interpolateSubpaths, resolveMorph } from '../parse/morph.js';
 
@@ -63,6 +66,9 @@ export interface LottieLayer {
   op: number;
   st: number;
   bm: number;
+  /** Present only on a layer a wipe masks. */
+  hasMask?: boolean;
+  masksProperties?: Record<string, unknown>[];
 }
 
 export interface LottieOutput {
@@ -209,6 +215,60 @@ function morphOrStaticPathItems(
   return pathItemsFor(node);
 }
 
+/**
+ * Builds the animated mask a wipe needs, or null when the node has no wipe.
+ *
+ * Lottie has no `clip-path`, but it does have layer masks, and a mask is a
+ * bezier that can be keyframed like any other. The same four corners the CSS
+ * exporter writes into `polygon()` become the mask's four vertices here, which
+ * is what keeps the two exports revealing the shape at the same rate.
+ *
+ * Mask coordinates live in the layer's own space, and the geometry there has
+ * already been shifted onto its centre, so the corners are mapped through the
+ * node's bounding box and then shifted the same way.
+ */
+function wipeMask(
+  node: SvgNode,
+  merged: Map<ChannelName, { keyframes: AbsoluteKeyframe[] }>,
+  fps: number,
+  direction: Direction | undefined,
+): Record<string, unknown> | null {
+  const channel = merged.get('wipeProgress');
+  if (!channel || channel.keyframes.length === 0) return null;
+
+  const centre = nodeCenter(node);
+  const { bbox } = node;
+  const toLayerSpace = (corner: { x: number; y: number }) => ({
+    x: bbox.x + corner.x * bbox.width - centre.x,
+    y: bbox.y + corner.y * bbox.height - centre.y,
+  });
+
+  const round = (n: number): number => Number(n.toFixed(4));
+  const keyframes = channel.keyframes.map((keyframe, index) => {
+    const corners = wipeCorners(direction, keyframe.value).map(toLayerSpace);
+    const frame: Record<string, unknown> = {
+      t: round(keyframe.time * fps),
+      s: [polygonBezier(corners)],
+    };
+    if (index < channel.keyframes.length - 1) {
+      const handles = toLottieHandles(keyframe.easing);
+      frame.o = { x: [handles.out.x], y: [handles.out.y] };
+      frame.i = { x: [handles.in.x], y: [handles.in.y] };
+    }
+    return frame;
+  });
+
+  return {
+    inv: false,
+    // "a" is add: the shape shows only where the mask covers it.
+    mode: 'a',
+    nm: 'Wipe',
+    o: staticProperty(100),
+    x: staticProperty(0),
+    pt: { a: 1, k: keyframes },
+  };
+}
+
 function buildLayer(
   node: SvgNode,
   tracks: ResolvedTrack[],
@@ -276,6 +336,15 @@ function buildLayer(
           );
         })();
 
+  // A wipe is expressed as a layer mask rather than as a shape item, so it is
+  // built alongside the transform rather than with the geometry. The direction
+  // comes from the track that actually wipes, not from whichever track happens
+  // to be first.
+  const wiping = tracks.find((resolved) =>
+    resolved.channels.some((channel) => channel.name === 'wipeProgress'),
+  );
+  const mask = wipeMask(node, merged, fps, wiping?.track.params.direction);
+
   const layer: LottieLayer = {
     ddd: 0,
     ind: index + 1,
@@ -310,6 +379,7 @@ function buildLayer(
     op: totalFrames,
     st: 0,
     bm: 0,
+    ...(mask ? { hasMask: true, masksProperties: [mask] } : {}),
   };
 
   return layer;

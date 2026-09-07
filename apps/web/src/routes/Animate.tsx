@@ -14,6 +14,7 @@ import {
   toVue,
   type AnimationSpec,
   type EasingName,
+  type Direction,
   type LoopMode,
   type PresetName,
   type Track,
@@ -21,6 +22,7 @@ import {
 } from 'svgmotion';
 import { Dropzone } from '../components/Dropzone.js';
 import { PreviewPane, type PreviewBackground } from '../components/PreviewPane.js';
+import { ColorPicker, TRANSPARENT } from '../components/ColorPicker.js';
 import { CodeBlock } from '../components/CodeBlock.js';
 import { WarningList } from '../components/WarningList.js';
 import { Button, Field, Panel, Select, Slider, Tabs, Toggle } from '../components/ui.js';
@@ -42,6 +44,7 @@ interface Settings {
   height: number;
   reverse: boolean;
   toPath: string;
+  direction: Direction;
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -56,7 +59,42 @@ const DEFAULT_SETTINGS: Settings = {
   height: 8,
   reverse: false,
   toPath: '',
+  direction: 'right',
 };
+
+/** The effects whose motion has a direction to choose. */
+const DIRECTIONAL: ReadonlySet<PresetName> = new Set(['wipe', 'slide', 'strokeDraw']);
+
+const DIRECTIONS: Direction[] = [
+  'right',
+  'left',
+  'down',
+  'up',
+  'downRight',
+  'downLeft',
+  'upRight',
+  'upLeft',
+];
+
+/**
+ * A morph target that fits the artwork's own canvas.
+ *
+ * Path morph is the one effect that does nothing until it is told what to
+ * become: an empty target produces a valid animation between a shape and
+ * itself, which is to say no animation. Seeding it with a diagonal stroke
+ * across the canvas means picking the effect shows something immediately, and
+ * the field is still there to replace it.
+ */
+function defaultMorphTarget(viewBox: { x: number; y: number; width: number; height: number }) {
+  const inset = Math.min(viewBox.width, viewBox.height) / 6;
+  const left = round(viewBox.x + inset);
+  const top = round(viewBox.y + inset);
+  const right = round(viewBox.x + viewBox.width - inset);
+  const bottom = round(viewBox.y + viewBox.height - inset);
+  return `M${left} ${top} ${right} ${bottom}`;
+}
+
+const round = (value: number) => Number(value.toFixed(2));
 
 /** Builds the parameters a preset actually reads, so unrelated knobs stay out. */
 function paramsFor(settings: Settings): Track['params'] {
@@ -66,9 +104,14 @@ function paramsFor(settings: Settings): Track['params'] {
     case 'bounce':
       return { height: settings.height };
     case 'strokeDraw':
-      return { reverse: settings.reverse };
+      // `reverse` is the older, blunter control and still wins when set, so
+      // the direction is only offered as the default starting end.
+      return settings.reverse ? { reverse: true } : { direction: settings.direction };
     case 'morph':
       return { toPath: settings.toPath };
+    case 'wipe':
+    case 'slide':
+      return { direction: settings.direction };
     default:
       return {};
   }
@@ -80,7 +123,7 @@ export function Animate({ onSendToPlayground }: { onSendToPlayground: (data: unk
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [format, setFormat] = useState<ExportFormat>('lottie');
-  const [background, setBackground] = useState<PreviewBackground>('transparent');
+  const [background, setBackground] = useState<PreviewBackground>(TRANSPARENT);
   const [zoom, setZoom] = useState(0.7);
   const [replayKey, setReplayKey] = useState(0);
 
@@ -99,6 +142,9 @@ export function Animate({ onSendToPlayground }: { onSendToPlayground: (data: unk
     // A sample brings its own effect, because the default one does not suit
     // every drawing — stroke draw shows nothing on filled artwork.
     if (effect) setSettings((current) => ({ ...current, preset: effect }));
+    // A morph with no target animates nothing at all, so a newly loaded file
+    // gets one that suits its own canvas rather than an empty field.
+    setSettings((current) => ({ ...current, toPath: defaultMorphTarget(nextParsed.viewBox) }));
     setReplayKey((key) => key + 1);
   }, []);
 
@@ -202,15 +248,7 @@ export function Animate({ onSendToPlayground }: { onSendToPlayground: (data: unk
             />
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t.preview.background}>
-                <Select
-                  value={background}
-                  onChange={(value) => setBackground(value)}
-                  options={[
-                    { value: 'transparent' as const, label: t.preview.transparent },
-                    { value: 'light' as const, label: t.preview.light },
-                    { value: 'dark' as const, label: t.preview.dark },
-                  ]}
-                />
+                <ColorPicker value={background} onChange={setBackground} />
               </Field>
               <Field label={t.preview.zoom}>
                 <Slider value={zoom} min={0.2} max={1} step={0.05} onChange={setZoom} />
@@ -378,6 +416,22 @@ export function Animate({ onSendToPlayground }: { onSendToPlayground: (data: unk
                 ]}
               />
             </Field>
+
+            {DIRECTIONAL.has(settings.preset) ? (
+              <Field
+                label={t.animation.direction}
+                hint={settings.preset === 'strokeDraw' ? t.animation.directionDrawHint : undefined}
+              >
+                <Select
+                  value={settings.direction}
+                  onChange={(value) => update('direction', value)}
+                  options={DIRECTIONS.map((value) => ({
+                    value,
+                    label: t.directions[value],
+                  }))}
+                />
+              </Field>
+            ) : null}
 
             {settings.preset === 'rotate' ? (
               <Field label={t.animation.degrees}>
