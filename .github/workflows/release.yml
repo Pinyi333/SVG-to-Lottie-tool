@@ -29,10 +29,17 @@ jobs:
 
       # Publishing a broken package is not something a tag can be taken back
       # from, so the full suite runs first.
+      #
+      # `build` comes before `typecheck` and `test` for two reasons, both of
+      # which fail only on a clean checkout like this one: apps/web resolves
+      # svgmotion through its built output, and the CLI tests run the built
+      # binary. Locally a stale dist/ hides both.
       - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm readme:check
+      - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
 
       - name: Check the tag matches the package version
         run: |

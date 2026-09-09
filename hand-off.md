@@ -243,7 +243,13 @@ pnpm test:e2e     # Playwright 12 個，跑在正式建置版本上
 原因：我把整個 render 包在一個 try/catch 裡、一律標成 parse 失敗。這會讓人跑去檢查自己的 SVG，而問題根本在工具裡。
 修法：只有 `parseSvg` 本身丟出的錯誤才包成 `ParseFailure` 並顯示成「無法解析這個檔案」；其他錯誤原樣往上拋，讓 stack trace 出來。**把別人的問題和自己的問題分開報，是錯誤訊息最基本的責任。**
 
-**15. 同一個問題不要警告兩次。** 曾經 preset 驗證器和 Lottie 匯出器各報一次「這個形狀沒有 stroke」，措辭不同，看起來像兩個問題。已移除重複。
+**15. `release.yml` 和 `ci.yml` 的步驟順序要一起維護。**（本次發現）
+症狀：`ci.yml` 早就修好「build 要排在 typecheck 前面」（第 1 條），但 `release.yml` 是另一個檔案，一直維持 lint → typecheck → test → build 的錯誤順序。因為從來沒推過 tag，所以沒人發現。
+影響：第一次推 `v0.1.0` tag 就會失敗——而且是在 clean checkout 上才會出現的那種失敗，本地完全重現不出來。加上 CLI 測試會跑建置後的 `dist/cli.js`，沒先 build 一定紅。
+修法：`release.yml` 改成和 `ci.yml` 同樣的順序，並補上 `format:check` 與 `readme:check`。
+**通則**：修 CI 的順序問題時，`.github/workflows/` 底下每個檔案都要檢查一遍，不是只改跑得最勤的那個。
+
+**16. 同一個問題不要警告兩次。** 曾經 preset 驗證器和 Lottie 匯出器各報一次「這個形狀沒有 stroke」，措辭不同，看起來像兩個問題。已移除重複。
 
 ---
 
