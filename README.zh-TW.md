@@ -2,9 +2,11 @@
 
 把靜態 SVG 圖示變成動畫，並匯出成 **Lottie JSON、`.lottie` 封存檔、CSS、獨立 SVG，或 React / Vue 元件**。
 
-**[在瀏覽器裡試用 →](https://pinyi333.github.io/SVG-to-Lottie-tool/)** · [English](./README.md)
+[English](./README.md)
 
-檔案不會上傳。解析、動畫與匯出全部在你自己的機器上完成。
+在你自己的機器上執行，可以當命令列工具，也可以當函式庫。檔案不會上傳——
+解析、動畫與匯出全部在本機完成。
+不想安裝的話，也有[瀏覽器版本](https://pinyi333.github.io/SVG-to-Lottie-tool/)。
 
 ```
 上傳 SVG  →  選擇效果  →  預覽  →  匯出
@@ -19,14 +21,43 @@
 另外還有一個 **Lottie 遊樂場**：拖進任何 `.json` 或 `.lottie`，調整速度、方向、循環、尺寸與背景，
 再複製 HTML、iframe、React 或 Vue 的嵌入程式碼。在第一個工作區做好的動畫可以直接送過去。
 
-## 核心是一個函式庫
-
-網頁只是 [`svgmotion`](https://www.npmjs.com/package/svgmotion) 的使用者。
-這個 TypeScript 套件不綁定任何框架、不含 UI 相依，可以直接用在建置腳本、CLI 或伺服器上。
+## 安裝
 
 ```bash
-npm install svgmotion
+npm install -g svgmotion    # 命令列工具
+npm install svgmotion       # 函式庫
 ```
+
+## 命令列
+
+```bash
+svgmotion icon.svg -o icon.json                        # Lottie
+svgmotion icon.svg --effect wipe --direction up -o icon.css
+svgmotion icons/*.svg --effect fade --out-dir dist/    # 整個資料夾
+svgmotion icon.svg --format react > Icon.tsx           # 或輸出到 stdout
+```
+
+不想安裝就跑一次：
+
+```bash
+npx svgmotion icon.svg -o icon.json
+```
+
+輸出格式跟著你寫入的副檔名走——`.json` 是 Lottie、`.lottie` 是封存檔，
+`.css`、`.svg`、`.tsx`、`.vue` 各自對應——所以只有輸出到 stdout
+或用特殊檔名時才需要 `--format`。
+
+警告走 stderr、動畫走 stdout，所以重導向是安全的。`--strict` 會讓出現警告時
+以非零狀態結束，這正是 CI 要的行為：有人改了圖稿導致圖示不再會動，
+應該讓建置失敗，而不是安靜地送出去。
+
+`svgmotion --help` 會列出所有選項。
+
+## 同一個引擎，也可以當函式庫
+
+命令列工具和網頁版都只是 [`svgmotion`](https://www.npmjs.com/package/svgmotion)
+的使用者。這個 TypeScript 套件不綁定任何框架、不含 UI 相依，
+可以直接用在建置腳本或伺服器上。
 
 ```ts
 import { parseSvg, createSpec, createTrack, toLottie, toCss } from 'svgmotion';
@@ -43,7 +74,7 @@ const { css, html } = toCss(spec);
 for (const warning of warnings) console.warn(warning.message);
 ```
 
-Node 環境沒有全域的 `DOMParser`，需要自己傳入：
+Node 環境沒有全域的 `DOMParser`，需要自己傳入。命令列工具用的是[`@xmldom/xmldom`](https://www.npmjs.com/package/@xmldom/xmldom)——比 jsdom 輕很多，也是套件實際帶的相依；任何提供 `getAttribute`、`children`、`attributes` 與 `removeChild` 的實作都可以：
 
 ```ts
 import { JSDOM } from 'jsdom';

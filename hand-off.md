@@ -3,7 +3,7 @@
 > 這份文件記錄專案的**當下真實狀態**，給下一個接手的人（或下一個 session）在三分鐘內進入狀況。
 > 每完成一件事就更新，不要等到最後才補。更新規則見文件末尾。
 
-**最後更新：** 2026-09-07 · 狀態對應 commit `4a4584f`（最後一次改變專案狀態的 commit）
+**最後更新：** 2026-09-09 · 狀態對應 commit `PLACEHOLDER`（最後一次改變專案狀態的 commit）
 
 ---
 
@@ -27,8 +27,9 @@
 
 | 項目                                                        | 狀態                                                                                                 |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 核心套件 `svgmotion`                                        | ✅ 完成，226 個測試通過                                                                              |
+| 核心套件 `svgmotion`                                        | ✅ 完成，249 個測試通過（含 CLI）                                                                    |
 | 網頁 App（Animate + Playground）                            | ✅ 完成，26 個單元測試 + 15 個 e2e 測試通過                                                          |
+| 命令列工具 `svgmotion`                                      | ✅ 完成，`bin` 已掛上，六種格式都可從終端機輸出                                                      |
 | v0.2 功能（morph／hover／scroll／漸層／dotLottie）          | ✅ 五項全部完成                                                                                      |
 | 文件（README 中英、CONTRIBUTING、SECURITY、CoC、CHANGELOG） | ✅ 完成                                                                                              |
 | CI（lint / format / typecheck / test / build / e2e）        | ✅ **全綠**（PR #1 上 Node 20／22 都過）                                                             |
@@ -138,16 +139,17 @@ pnpm test:e2e     # Playwright 12 個，跑在正式建置版本上
 
 ## 已完成的功能（依 git 歷史）
 
-| 功能                | commit    | 重點                                                                                                                                                                                         |
-| ------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub 操作腳本     | `95fc935` | `github-init.bat`、`github-pull.bat`、`update-github.bat`。已評估：這是維護者自己的 Windows 捷徑，不是專案工具，所以只在 `CONTRIBUTING.md` 說明「可以完全忽略」，不寫進 README               |
-| 路徑變形 path morph | `5e9f3e2` | `morph` preset ＋ `params.toPath`；`parse/morph.ts` 用 de Casteljau 對齊段數；CSS 出 `d: path()`，Lottie 出原生 shape keyframes；子路徑數不符發 `morph-mismatch` 警告                        |
-| Hover 觸發          | `c86484d` | `Track.trigger`；CSS 掛在 `.svgm-icon:hover` 下並重列 always-on 動畫；Lottie 剔除並警告                                                                                                      |
-| Scroll 觸發         | `f314555` | `animation-timeline: view()`；混用時逐項配對 timeline；獨立 SVG 匯出對 scroll 另外警告                                                                                                       |
-| 漸層 gradient       | `93298ad` | 線性／放射漸層在 fill 與 stroke 都能解析與匯出；CSS/SVG/React/Vue 出 `<defs>`，Lottie 出原生 `gf`／`gs`                                                                                      |
-| dotLottie 輸出      | `6b79752` | `toDotLottie`：ZIP＋manifest；loop 設定終於有地方放；deflate 壓縮（bars 23KB → 1.1KB）；固定時間戳所以位元組可重現                                                                           |
-| 動畫方向 direction  | 本次      | `render/wipe.ts` 一份方向幾何，CSS 與 Lottie 共用；wipe（`clip-path`／圖層遮罩）與 slide（位移）兩個新 preset；線條描繪用方向決定從哪一端起筆，封閉形狀沒有端點時發 `direction-ignored` 警告 |
-| 背景檢色器          | 本次      | `ColorPicker.tsx`：系統原生 `<input type="color">`＋hex 欄位（吃 `#abc` 與 `#aabbcc`）＋十個色票＋透明切換，取代原本三選一                                                                   |
+| 功能                | commit    | 重點                                                                                                                                                                                           |
+| ------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub 操作腳本     | `95fc935` | `github-init.bat`、`github-pull.bat`、`update-github.bat`。已評估：這是維護者自己的 Windows 捷徑，不是專案工具，所以只在 `CONTRIBUTING.md` 說明「可以完全忽略」，不寫進 README                 |
+| 路徑變形 path morph | `5e9f3e2` | `morph` preset ＋ `params.toPath`；`parse/morph.ts` 用 de Casteljau 對齊段數；CSS 出 `d: path()`，Lottie 出原生 shape keyframes；子路徑數不符發 `morph-mismatch` 警告                          |
+| Hover 觸發          | `c86484d` | `Track.trigger`；CSS 掛在 `.svgm-icon:hover` 下並重列 always-on 動畫；Lottie 剔除並警告                                                                                                        |
+| Scroll 觸發         | `f314555` | `animation-timeline: view()`；混用時逐項配對 timeline；獨立 SVG 匯出對 scroll 另外警告                                                                                                         |
+| 漸層 gradient       | `93298ad` | 線性／放射漸層在 fill 與 stroke 都能解析與匯出；CSS/SVG/React/Vue 出 `<defs>`，Lottie 出原生 `gf`／`gs`                                                                                        |
+| dotLottie 輸出      | `6b79752` | `toDotLottie`：ZIP＋manifest；loop 設定終於有地方放；deflate 壓縮（bars 23KB → 1.1KB）；固定時間戳所以位元組可重現                                                                             |
+| 動畫方向 direction  | 本次      | `render/wipe.ts` 一份方向幾何，CSS 與 Lottie 共用；wipe（`clip-path`／圖層遮罩）與 slide（位移）兩個新 preset；線條描繪用方向決定從哪一端起筆，封閉形狀沒有端點時發 `direction-ignored` 警告   |
+| 背景檢色器          | 本次      | `ColorPicker.tsx`：系統原生 `<input type="color">`＋hex 欄位（吃 `#abc` 與 `#aabbcc`）＋十個色票＋透明切換，取代原本三選一                                                                     |
+| 命令列工具 CLI      | 本次      | `src/cli/`：args／render／entry 三層；`bin` 指向 `dist/cli.js`；輸出格式跟副檔名走；警告走 stderr、動畫走 stdout；`--strict` 給 CI 用；Node 端用 `@xmldom/xmldom`（464KB、零相依）而不是 jsdom |
 
 漸層的設計重點（詳見 `docs/lottie-mapping.md`）：**座標保持原樣，把 CTM、bounding box、`gradientTransform` 全部合成到一個 `transform` 矩陣裡**。這樣 SVG／CSS 匯出可以直接把矩陣寫到 `gradientTransform` 上，傾斜與非等比縮放都完全精確；Lottie 只認兩個點，所以只有那裡是近似值，而且會明確警告。
 
@@ -157,6 +159,12 @@ pnpm test:e2e     # Playwright 12 個，跑在正式建置版本上
 - **漸層匯出**：原始 SVG 與匯出 SVG 在 Chromium 逐像素比對，除了刻意退回純色的 pattern 方塊之外完全一致。
 - **`.lottie` 封存檔**：用 Python 的 `zipfile`（跟寫檔的 fflate 是完全獨立的實作）驗證過 CRC 與內容都正確。
 - **動畫方向與檢色器**：在 `vite preview` 的正式建置上用 Chromium 逐格截圖驗過——strokeDraw／morph／wipe／slide 四種效果在 t=0.05／0.35／0.75 的畫面都不同（真的在動），wipe 往右是從左邊揭開、往上是從下面揭開，slide 往左下是從右上飛進來。檢色器則是讀 preview iframe 的 `srcdoc`，確認打 hex、打縮寫 `#abc`、點色票、按透明都會改到背景。截圖留在 session 的暫存目錄，沒有進版控。
+
+- **CLI 與 jsdom／xmldom 的等價性**：把測試套件裡所有 SVG fixture ＋ examples 的圖示，分別用 jsdom 和 xmldom 跑完整條管線，比對 ids、viewBox、warnings、CSS、HTML、Lottie JSON——**全部逐字元相同**。惡意輸入（`<script>`、`onclick`、`javascript:`）也比對過，兩邊都清乾淨。這條已經固化成 `test/xmldom.test.ts`。
+
+- **CLI 本身**：六種輸出格式都實際跑過並檢查產物（`.lottie` 用 Python `zipfile` 驗 CRC）；十二條錯誤路徑都確認過訊息可讀且 exit code 非零；`--strict`、`-q`、stdout／stderr 分離都實測過。
+
+- **函式庫不會被 CLI 汙染**：`dist/index.js` 與共用 chunk 裡 `node:` 與 `@xmldom` 的出現次數都是 **0**，所以瀏覽器打包不受影響。這條每次改 CLI 都值得重驗。
 
 - **線條描繪的方向對封閉形狀無效**（已知限制，不是 bug）：方向決定的是「筆從路徑的哪一端起筆」，圓形這種封閉路徑起點與終點是同一個點，沒有第二端可選，所以八個方向產生的輸出完全一樣。要讓封閉路徑也能照方向揭開，得改成沿弧長偏移起點（Lottie 的 trim `o`、CSS 要改成會動的 `stroke-dasharray`），那會動到現有五個匯出器的 stroke-draw 表示法，屬於另一件事。目前的做法是**發警告講清楚**，UI 的說明文字也寫了。
 
@@ -219,7 +227,23 @@ pnpm test:e2e     # Playwright 12 個，跑在正式建置版本上
 原因：跟第 5 條一模一樣——**這條已經被記下來過，還是又踩了**。
 修法：把 `pnpm format` 當成寫完程式碼的收尾動作，不要等到跑完測試才想到。完整關卡的順序是：`pnpm build` → `typecheck` → `lint` → `format:check` → `test` → `test:e2e`。
 
-**12. 同一個問題不要警告兩次。** 曾經 preset 驗證器和 Lottie 匯出器各報一次「這個形狀沒有 stroke」，措辭不同，看起來像兩個問題。已移除重複。
+**12. `Element.remove()` 只有瀏覽器有。**（本次踩到，而且是安全性路徑）
+症狀：CLI 一碰到含 `<script>`／`onclick` 的 SVG 就整個炸掉。
+原因：`sanitize.ts` 用 `el.remove()` 移除危險節點。那是 DOM Level 4 的便利方法，`@xmldom/xmldom` 沒有實作。
+修法：改用 `el.parentNode?.removeChild(el)`。
+**教訓比修法重要**：我先用一般圖示驗證 xmldom 與 jsdom 等價，全部通過就以為沒事了——但那些檔案裡根本沒有要被清掉的東西，`doomed` 一直是空陣列。**happy path 驗過不等於安全路徑驗過**。是刻意餵惡意輸入才發現的。
+
+**13. `pnpm build` 成功不等於型別正確。**（本次踩到）
+症狀：build 過了，CLI 一跑就 `Cannot read properties of undefined (reading 'toFixed')`。
+原因：tsup 用 esbuild，esbuild **只轉譯、不做型別檢查**。我把 `easing` 傳成 `{ name: 'easeInOut' }`，但 `Easing` 其實是四個控制點 `{x1,y1,x2,y2}`。`tsc --noEmit` 一跑就抓到了。
+修法：改用 `easing(name)` 這個既有的 helper。**build 之後一定要跑 `pnpm typecheck`，兩者檢查的是不同的東西。**
+
+**14. 錯誤訊息不要把「工具自己的 bug」講成「使用者的檔案有問題」。**（本次踩到）
+症狀：上面那個 `toFixed` 的 bug，CLI 報成 `cannot parse icon.svg: Cannot read properties of undefined`。
+原因：我把整個 render 包在一個 try/catch 裡、一律標成 parse 失敗。這會讓人跑去檢查自己的 SVG，而問題根本在工具裡。
+修法：只有 `parseSvg` 本身丟出的錯誤才包成 `ParseFailure` 並顯示成「無法解析這個檔案」；其他錯誤原樣往上拋，讓 stack trace 出來。**把別人的問題和自己的問題分開報，是錯誤訊息最基本的責任。**
+
+**15. 同一個問題不要警告兩次。** 曾經 preset 驗證器和 Lottie 匯出器各報一次「這個形狀沒有 stroke」，措辭不同，看起來像兩個問題。已移除重複。
 
 ---
 

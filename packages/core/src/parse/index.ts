@@ -13,13 +13,33 @@ import { IDENTITY, multiply, parseTransform, scaleFactor, type Matrix } from './
 import { sanitizeElement } from './sanitize.js';
 import { INITIAL_STYLE, resolveStyle, toPaint, type StyleState } from './style.js';
 
+/**
+ * Any object that turns SVG text into a document tree.
+ *
+ * Deliberately looser than the browser's `DOMParser`. A document from
+ * `@xmldom/xmldom` — which is what the CLI runs on, since Node has no DOM —
+ * provides everything this parser touches but only a fraction of the couple of
+ * hundred members of the real `Document` interface, so demanding the exact
+ * browser type would reject a parser that works perfectly well.
+ *
+ * What an implementation must provide, on every element: `tagName`,
+ * `children`, `attributes`, `parentNode.removeChild`, `getAttribute` and
+ * `removeAttribute`. That list is enforced by `test/xmldom.test.ts`, which
+ * runs the whole parse through a non-browser implementation; extend the test
+ * before reaching for a DOM member that is not on it.
+ */
+export interface MinimalDomParser {
+  parseFromString(source: string, mimeType: string): { documentElement: unknown };
+}
+
 export interface ParseOptions {
   /**
    * DOM parser to use. Defaults to the global `DOMParser`, which exists in
    * browsers and in test environments such as jsdom. Node has no global
-   * `DOMParser`, so server-side callers pass one in explicitly.
+   * `DOMParser`, so server-side callers pass one in explicitly — the CLI uses
+   * `@xmldom/xmldom`.
    */
-  domParser?: DOMParser;
+  domParser?: MinimalDomParser;
 }
 
 /** Elements that hold drawable geometry. Everything else is a container or metadata. */
@@ -188,7 +208,11 @@ export function parseSvg(svgText: string, options: ParseOptions = {}): ParsedSvg
 
   const instance = typeof parser === 'function' ? new parser() : parser;
   const document = instance.parseFromString(svgText, 'image/svg+xml');
-  const root = document.documentElement;
+  // The one cast in the parser. Everything below is written against the DOM
+  // types for readability, but only the members listed on `MinimalDomParser`
+  // are ever touched, which is what makes a non-browser implementation safe
+  // here. `test/xmldom.test.ts` is what keeps that true.
+  const root = document.documentElement as Element | null;
 
   if (!root || root.tagName.toLowerCase() !== 'svg') {
     warnings.push({

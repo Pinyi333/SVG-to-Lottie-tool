@@ -3,15 +3,16 @@
   "version": "0.1.0",
   "description": "Turn static SVG icons into animations and export them as CSS, SVG, Lottie JSON, dotLottie, React or Vue. Framework-agnostic, runs in the browser and in Node.",
   "keywords": [
-    "svg",
-    "lottie",
-    "dotlottie",
     "animation",
-    "icon",
     "bodymovin",
+    "cli",
     "css-animation",
-    "svg-animation",
-    "motion"
+    "dotlottie",
+    "icon",
+    "lottie",
+    "motion",
+    "svg",
+    "svg-animation"
   ],
   "license": "MIT",
   "author": "Pinyi Chen",
@@ -46,16 +47,21 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
     "fflate": "^0.8.3",
     "svg-path-commander": "^2.3.1"
   },
   "devDependencies": {
     "@lottiefiles/lottie-types": "^1.5.0",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^24.13.3",
     "jsdom": "^28.0.0",
     "lottie-web": "^5.13.0",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
+  },
+  "bin": {
+    "svgmotion": "./dist/cli.js"
   }
 }

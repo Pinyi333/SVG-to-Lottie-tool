@@ -3,9 +3,12 @@
 Turn a static SVG icon into an animation, and export it as **Lottie JSON, a
 `.lottie` archive, CSS, a standalone SVG, or a React or Vue component**.
 
-**[Try it in your browser →](https://pinyi333.github.io/SVG-to-Lottie-tool/)** · [繁體中文說明](./README.zh-TW.md)
+[繁體中文說明](./README.zh-TW.md)
 
-Nothing is uploaded. Parsing, animating and exporting all happen on your machine.
+Runs on your machine, as a command or as a library. Nothing is uploaded —
+parsing, animating and exporting all happen locally.
+There is also a [browser version](https://pinyi333.github.io/SVG-to-Lottie-tool/)
+if you would rather not install anything.
 
 ```
 Upload SVG  →  pick an effect  →  preview  →  export
@@ -23,15 +26,45 @@ adjust speed, direction, loop, size and background, and copy an embed snippet
 for plain HTML, an iframe, React or Vue. Animations you build in the first
 workspace can be handed straight to it.
 
-## The engine is a library
-
-The web app is a consumer of [`svgmotion`](https://www.npmjs.com/package/svgmotion),
-a framework-agnostic TypeScript package with no UI dependencies. Use it directly
-in a build script, a CLI, or a server.
+## Install
 
 ```bash
-npm install svgmotion
+npm install -g svgmotion    # the command
+npm install svgmotion       # the library
 ```
+
+## Command line
+
+```bash
+svgmotion icon.svg -o icon.json                        # Lottie
+svgmotion icon.svg --effect wipe --direction up -o icon.css
+svgmotion icons/*.svg --effect fade --out-dir dist/    # a whole folder
+svgmotion icon.svg --format react > Icon.tsx           # or to stdout
+```
+
+Run it once without installing:
+
+```bash
+npx svgmotion icon.svg -o icon.json
+```
+
+The output format follows the extension you write to — `.json` is Lottie,
+`.lottie` the archive, and `.css`, `.svg`, `.tsx` and `.vue` the rest — so
+`--format` is only needed when writing to stdout or to an unusual name.
+
+Warnings go to stderr and the animation to stdout, so redirecting is safe.
+`--strict` turns a warning into a non-zero exit, which is what you want in CI:
+an icon that stops animating because someone edited the artwork should fail the
+build rather than ship silently.
+
+`svgmotion --help` lists every flag.
+
+## The same engine as a library
+
+The command and the browser app are both consumers of
+[`svgmotion`](https://www.npmjs.com/package/svgmotion), a framework-agnostic
+TypeScript package with no UI dependencies. Use it directly in a build script
+or on a server.
 
 ```ts
 import { parseSvg, createSpec, createTrack, toLottie, toCss } from 'svgmotion';
@@ -53,7 +86,10 @@ const { css, html } = toCss(spec);
 for (const warning of warnings) console.warn(warning.message);
 ```
 
-In Node there is no global `DOMParser`, so pass one in:
+In Node there is no global `DOMParser`, so pass one in. The command line uses
+[`@xmldom/xmldom`](https://www.npmjs.com/package/@xmldom/xmldom), which is
+lighter than jsdom and is what ships as a dependency; anything with
+`getAttribute`, `children`, `attributes` and `removeChild` will do:
 
 ```ts
 import { JSDOM } from 'jsdom';

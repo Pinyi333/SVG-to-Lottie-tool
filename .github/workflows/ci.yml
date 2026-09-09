@@ -38,6 +38,9 @@ jobs:
 
       - run: pnpm format:check
 
+      - name: README is in sync with the npm package page
+        run: pnpm readme:check
+
       # The app imports svgmotion from its built output rather than its source,
       # so the package has to exist before anything typechecks against it.
       # This step also proves the published entry points actually resolve.

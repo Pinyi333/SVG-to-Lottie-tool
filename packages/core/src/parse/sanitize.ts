@@ -94,6 +94,10 @@ export function sanitizeElement(root: Element, warnings: Warning[]): Element {
   };
 
   walk(root);
-  for (const el of doomed) el.remove();
+  // `parentNode.removeChild` rather than `ChildNode.remove()`: the latter is a
+  // DOM Level 4 convenience that server-side implementations skip, and this
+  // parser has to run wherever the CLI runs. Removing the wrong way here would
+  // mean a script tag surviving into the output.
+  for (const el of doomed) el.parentNode?.removeChild(el);
   return root;
 }
