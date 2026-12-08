@@ -3,7 +3,7 @@
 > 這份文件記錄專案的**當下真實狀態**，給下一個接手的人（或下一個 session）在三分鐘內進入狀況。
 > 每完成一件事就更新，不要等到最後才補。更新規則見文件末尾。
 
-**最後更新：** 2026-09-01 · 狀態對應 commit `a4e5aee`（最後一次改變專案狀態的 commit）
+**最後更新：** 2026-12-08 · 狀態對應 security-fixes 分支（資安修正：Actions 固定 SHA、CI 最小權限、Trusted Publishing、vitest 5、Dependabot）（最後一次改變專案狀態的 commit）
 
 ---
 
@@ -35,7 +35,7 @@
 | PR #1（morph／hover／scroll／漸層／dotLottie）              | ✅ 已合併進 `main`（`aa1ba8d`）                                                                      |
 | GitHub Pages demo                                           | 🟡 Pages 已啟用，`build` job 過了；`deploy` job 被 environment 規則擋（見下）                        |
 | 預設分支                                                    | ⚠️ 還是 `claude/codex-oss-project-coq6cn`，建議改成 `main`（已不再阻塞部署，但 repo 首頁顯示的是它） |
-| npm 發佈 `v0.1.0`                                           | ⬜ 未開始（需要 `NPM_TOKEN`）                                                                        |
+| npm 發佈 `v0.1.0`                                           | ⬜ 未開始（改用 Trusted Publishing，需先在 npm 設定，見下）                                          |
 | v0.2 roadmap issues                                         | ✅ 已開 #2〜#6                                                                                       |
 | demo GIF                                                    | ⬜ 未開始                                                                                            |
 | 送出 Codex for OSS 申請                                     | ⬜ 未開始（建議先累積使用量，見下方）                                                                |
@@ -65,9 +65,13 @@ Deployment branches` 解掉的。
 
 ### ③ 發佈到 npm
 
-1. 註冊 npm 帳號 → 建立 **Automation** token
-2. `Settings → Secrets and variables → Actions` 新增 secret：`NPM_TOKEN`
+**2026-12-08 起改用 npm Trusted Publishing（OIDC），不再需要 `NPM_TOKEN`。** 長期 token 一旦外洩就能冒名發佈，OIDC 每次發佈只拿短效憑證。
+
+1. 註冊 npm 帳號。套件還沒發佈過，所以第一次要先在 npmjs.com 建立 `svgmotion` 的 Trusted Publisher 設定（或先手動發佈一次 0.1.0 再設定）：Publisher = GitHub Actions，Organization/user `Pinyi333`，Repository `SVG-to-Lottie-tool`，Workflow `release.yml`
+2. **不要**再新增 `NPM_TOKEN` secret；若之前建過，請到 npm 撤銷
 3. `git tag v0.1.0 && git push origin v0.1.0`
+
+**未驗證：** release workflow 的 OIDC 發佈步驟（`pnpm pack` → `npm publish tarball`）還沒在 GitHub Actions 上真正跑過。
 
 release workflow 會先跑完整測試、確認 tag 與套件版本一致才發佈。套件名 `svgmotion`（已確認未被占用）。
 
